@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collaborative Whiteboard</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Infinite canvas container -->
+    <div id="canvas-container">
+      <canvas id="whiteboard"></canvas>
+    </div>
+
+    <!-- Floating UI Overlay -->
+    <div id="ui-overlay">
+      <!-- Top Bar: Room Info -->
+      <div id="top-bar" class="hidden">
+        <div class="room-info">
+          <span class="label">Room Code:</span>
+          <span id="room-code-display" class="room-code"></span>
+        </div>
+        <div id="user-count" class="user-count">
+          <span class="user-icon">👤</span>
+          <span id="user-count-number">1</span>
+        </div>
+      </div>
+
+      <!-- Left Toolbar: Drawing Tools -->
+      <div id="toolbar" class="hidden">
+        <div class="tool-section">
+          <button id="tool-draw" class="tool-btn active" title="Draw (D)">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 19l7-7 3 3-7 7-3-3z" />
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+              <path d="M2 2l7.586 7.586" />
+            </svg>
+          </button>
+          <button id="tool-select" class="tool-btn" title="Select (V)">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="tool-section">
+          <div class="color-picker-container">
+            <input
+              type="color"
+              id="color-picker"
+              value="#000000"
+              title="Color"
+            />
+            <label for="color-picker" class="color-picker-label">
+              <div id="color-preview" class="color-preview"></div>
+            </label>
+          </div>
+
+          <div class="thickness-container">
+            <input
+              type="range"
+              id="thickness-slider"
+              min="1"
+              max="10"
+              value="3"
+              title="Thickness"
+            />
+            <span id="thickness-value" class="thickness-value">3</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="tool-section">
+          <button id="tool-delete" class="tool-btn" title="Delete (Del)">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              />
+            </svg>
+          </button>
+          <button id="tool-clear" class="tool-btn" title="Clear All">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="15" y1="9" x2="9" y2="15" />
+              <line x1="9" y1="9" x2="15" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Connection Panel -->
+      <div id="connection-panel">
+        <div class="panel-content">
+          <h1>Collaborative Whiteboard</h1>
+          <p class="subtitle">Draw together in real-time</p>
+
+          <div class="button-group">
+            <button id="create-room-btn" class="primary-btn">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Create Room
+            </button>
+
+            <div class="divider-text">
+              <span>or</span>
+            </div>
+
+            <div class="join-room-group">
+              <input
+                type="text"
+                id="room-code-input"
+                placeholder="Enter 5-digit code"
+                maxlength="5"
+                pattern="[0-9]*"
+              />
+              <button id="join-room-btn" class="secondary-btn">
+                Join Room
+              </button>
+            </div>
+          </div>
+
+          <div id="error-message" class="error-message hidden"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Controls -->
+      <div id="bottom-controls" class="hidden">
+        <button id="toggle-ui-btn" class="control-btn" title="Toggle UI (Tab)">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+        </button>
+        <button id="help-btn" class="control-btn" title="Help (?)">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Help Modal -->
+      <div id="help-modal" class="modal hidden">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>How to Use</h2>
+            <button id="close-help" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <h3>Navigation</h3>
+            <ul>
+              <li>
+                <strong>Pan:</strong> Hold Spacebar or Middle Mouse + Drag
+              </li>
+              <li><strong>Zoom:</strong> Mouse Wheel</li>
+              <li><strong>Toggle UI:</strong> Press Tab</li>
+            </ul>
+
+            <h3>Drawing</h3>
+            <ul>
+              <li>
+                <strong>Draw Tool (D):</strong> Click and drag to draw freehand
+              </li>
+              <li>
+                <strong>Select Tool (V):</strong> Click to select, drag to move
+              </li>
+              <li><strong>Box Select:</strong> Drag to create selection box</li>
+              <li><strong>Multi-Select:</strong> Hold Shift while selecting</li>
+              <li>
+                <strong>Delete:</strong> Select objects and press
+                Delete/Backspace
+              </li>
+              <li>
+                <strong>Pen Pressure:</strong> Supported with drawing tablets
+              </li>
+            </ul>
+
+            <h3>Advanced</h3>
+            <ul>
+              <li>
+                <strong>Duplicate:</strong> Select and press Ctrl+D (Cmd+D on
+                Mac)
+              </li>
+              <li><strong>Deselect All:</strong> Press Escape</li>
+              <li><strong>Zoom to Fit:</strong> Press F</li>
+              <li><strong>Reset View:</strong> Press H</li>
+            </ul>
+
+            <h3>Collaboration</h3>
+            <ul>
+              <li>Share your room code with others</li>
+              <li>All drawings sync in real-time</li>
+              <li>Rooms exist only while users are connected</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Main Application Script -->
+    <script src="script.js"></script>
+  </body>
+</html>
